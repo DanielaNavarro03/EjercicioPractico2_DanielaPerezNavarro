@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultas Avanzadas - EventosPlus</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .sidebar { min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .sidebar .nav-link { color: white; padding: 12px 20px; margin: 5px 0; border-radius: 10px; transition: all 0.3s; }
+        .sidebar .nav-link:hover { background-color: rgba(255,255,255,0.2); transform: translateX(5px); }
+        .content-wrapper { background-color: #f8f9fa; min-height: 100vh; }
+        footer { background-color: #343a40; color: white; padding: 20px 0; margin-top: auto; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <div class="col-md-3 col-lg-2 sidebar">
+                <div class="text-center py-4">
+                    <i class="fas fa-calendar-alt fa-3x text-white"></i>
+                    <h4 class="text-white mt-2">EventosPlus</h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" th:href="@{/}"><i class="fas fa-home me-2"></i> Inicio</a>
+                    <hr class="bg-light">
+                    <div sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/admin/dashboard}"><i class="fas fa-chart-line me-2"></i> Dashboard Admin</a>
+                        <a class="nav-link" th:href="@{/usuarios/lista}"><i class="fas fa-users me-2"></i> Gestión Usuarios</a>
+                        <a class="nav-link" th:href="@{/roles/lista}"><i class="fas fa-tags me-2"></i> Gestión Roles</a>
+                    </div>
+                    <div sec:authorize="hasAnyRole('ADMIN','ORGANIZADOR')">
+                        <a class="nav-link" th:href="@{/eventos/lista}"><i class="fas fa-calendar-plus me-2"></i> Gestión Eventos</a>
+                    </div>
+                    <div sec:authorize="hasAnyRole('ADMIN','ORGANIZADOR','CLIENTE')">
+                        <a class="nav-link" th:href="@{/consultas/eventos}"><i class="fas fa-search me-2"></i> Consultas</a>
+                    </div>
+                    <hr class="bg-light">
+                    <a class="nav-link" th:href="@{/logout}"><i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión</a>
+                </nav>
+            </div>
+            
+            <div class="col-md-9 col-lg-10 content-wrapper d-flex flex-column">
+                <nav class="navbar navbar-light bg-white shadow-sm px-4 py-3">
+                    <div class="ms-auto">
+                        <span class="text-muted me-3"><i class="fas fa-user-circle me-1"></i> <span sec:authentication="name"></span></span>
+                        <span class="badge bg-info" sec:authorize="hasRole('ADMIN')">ADMIN</span>
+                        <span class="badge bg-warning" sec:authorize="hasRole('ORGANIZADOR')">ORGANIZADOR</span>
+                        <span class="badge bg-success" sec:authorize="hasRole('CLIENTE')">CLIENTE</span>
+                    </div>
+                </nav>
+                
+                <main class="p-4">
+                    <h2 class="mb-4"><i class="fas fa-chart-line me-2"></i>Consultas Avanzadas</h2>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-search me-2"></i>Buscar por Estado</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form th:action="@{/consultas/eventos/estado}" method="get" class="d-flex gap-2">
+                                        <select name="activo" class="form-select">
+                                            <option value="true">Eventos Activos</option>
+                                            <option value="false">Eventos Inactivos</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-info">Buscar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0"><i class="fas fa-calendar-week me-2"></i>Buscar por Rango de Fechas</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form th:action="@{/consultas/eventos/rango}" method="get">
+                                        <div class="row">
+                                            <div class="col-md-5 mb-2">
+                                                <label>Desde:</label>
+                                                <input type="date" name="inicio" class="form-control" required>
+                                            </div>
+                                            <div class="col-md-5 mb-2">
+                                                <label>Hasta:</label>
+                                                <input type="date" name="fin" class="form-control" required>
+                                            </div>
+                                            <div class="col-md-2 mb-2 d-flex align-items-end">
+                                                <button type="submit" class="btn btn-success w-100">Buscar</button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0"><i class="fas fa-font me-2"></i>Buscar por Nombre Parcial</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form th:action="@{/consultas/eventos/nombre}" method="get" class="d-flex gap-2">
+                                        <input type="text" name="termino" class="form-control" placeholder="Ej: Tech, Taller..." required>
+                                        <button type="submit" class="btn btn-warning">Buscar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-secondary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>Buscar Usuarios por Rol</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form th:action="@{/consultas/usuarios/rol}" method="get" class="d-flex gap-2">
+                                        <select name="rol" class="form-select">
+                                            <option value="ADMIN">ADMIN</option>
+                                            <option value="ORGANIZADOR">ORGANIZADOR</option>
+                                            <option value="CLIENTE">CLIENTE</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-secondary">Buscar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+                
+                <footer class="text-center mt-auto py-3">
+                    <p>&copy; 2026 EventosPlus - Plataforma de Reservas de Eventos</p>
+                </footer>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
